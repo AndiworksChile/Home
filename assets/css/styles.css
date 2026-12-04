@@ -3,15 +3,18 @@
 :root { --aw-tinta:#15181D; --aw-blanco:#FFFFFF; --aw-naranjo:#F26A1B; --aw-gris-taller:#EEF0EE; --bg:var(--aw-tinta); --font-title:'Barlow Condensed','Arial Narrow',sans-serif; --font-ui:'Barlow Condensed','Arial Narrow',sans-serif; --font-text:'Barlow',system-ui,sans-serif; --theme-rgb:255,255,255; --page-bg:var(--bg); --page-ink:#fff; --muted:rgba(255,255,255,.78); --outline:rgba(255,255,255,.4); }
 * { box-sizing:border-box; margin:0; padding:0; }
 html,body { min-height:100%; overflow-x:hidden; background:var(--page-bg); color:var(--page-ink); font-family:var(--font-ui); transition:background .38s,color .38s; }
-.video-stage { position:fixed; inset:0; pointer-events:none; z-index:0; background:var(--aw-tinta); opacity:1; transition:opacity .42s; overflow:hidden; }.video-stage video { width:100%; height:100%; object-fit:cover; filter:contrast(1.05) saturate(1.05) brightness(.52) blur(0); transform:scale(1.05); transition:filter 220ms cubic-bezier(.2,.9,.2,1); }body.video-blurred .video-stage video { filter:contrast(1.05) saturate(1.05) brightness(.42) blur(16px); }
-/* iOS (típicamente en Modo de Bajo Consumo) puede bloquear el autoplay y
-   dibujar su propio ícono de "play" grande encima del video. El JS inline
-   del <head> ya arranca la reproducción con el primer toque en cualquier
-   parte de la pantalla, pero ese ícono nativo se dibuja ANTES de ese toque y
-   se lo "come" (el toque cierra el ícono en vez de llegar al botón del menú
-   que está debajo). Esto lo oculta para que nunca se vea ni intercepte nada. */
-.video-stage video::-webkit-media-controls-start-playback-button { display:none !important; -webkit-appearance:none; opacity:0 !important; pointer-events:none !important; }
-main { position:relative; z-index:2; display:grid; min-height:100dvh; place-items:center; padding:clamp(1rem,3vh,2rem) 2rem; }.home-card { display:flex; width:min(92vw,760px); flex-direction:column; align-items:center; gap:clamp(.55rem,1.8vh,1.15rem); }.menu-footer { display:flex; flex-direction:column; align-items:center; gap:.4rem; padding-bottom:clamp(1rem,3vh,1.6rem); }.footer-row { display:flex; align-items:center; justify-content:center; gap:.85rem; }.footer-sep { color:var(--muted); font-size:.85rem; user-select:none; }.footer-location { font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--aw-naranjo); text-align:center; }.lang-switch { display:flex; align-items:center; justify-content:center; gap:.4rem; }.lang-btn { background:none; border:0; padding:0; font:700 .72rem/1 var(--font-ui); letter-spacing:.18em; text-transform:uppercase; color:var(--muted); cursor:pointer; transition:color .18s ease,transform .18s ease; }.lang-btn.is-active { color:var(--page-ink); }.lang-btn:hover:not(.is-active),.lang-btn:active:not(.is-active) { color:var(--page-ink); transform:translateY(-1px); }.lang-sep { font-size:.6rem; color:var(--muted); user-select:none; }.eyebrow,.subtitle { color:var(--muted); letter-spacing:.12em; text-align:center; text-transform:uppercase; }.eyebrow { font-size:1rem; }h1 { max-width:760px; font:800 clamp(1.9rem,min(7vw,6.4vh),3.6rem)/.92 var(--font-title); letter-spacing:.01em; text-align:center; text-transform:uppercase; }.choice-list { position:relative; display:flex; width:min(100%,470px); flex-direction:column; gap:.62rem; padding:0 2rem; }.choice-btn { --btn-rgb:216,216,216; width:100%; border:1.5px solid var(--outline); background:transparent; color:var(--page-ink); font:800 clamp(1.15rem,4vw,1.42rem)/1.2 var(--font-ui); letter-spacing:.04em; padding:clamp(.55rem,1.5vh,.84rem) 1rem; text-align:center; text-decoration:none; text-transform:uppercase; transition:.22s; }.choice-btn[hidden] { display:none; }.choice-btn:hover,.choice-btn:focus-visible,.choice-btn:active { outline:none; transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); }.choice-label { display:inline-block; }.is-locked { cursor:not-allowed; }.btn-shake-wrap { display:contents; }.choice-btn.is-shaking .btn-shake-wrap { display:inline-block; animation:lockedShake 420ms ease; }@keyframes lockedShake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-6px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-4px); } 80% { transform:translateX(3px); } }.hover-arrow { position:absolute; top:0; width:24px; height:24px; opacity:.8; pointer-events:none; will-change:transform; transition:transform 620ms cubic-bezier(.22,1,.36,1); }.hover-arrow-left { left:0; }.hover-arrow-right { right:0; }.hover-arrow svg { width:100%; height:100%; display:block; fill:none; stroke:var(--aw-naranjo); stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; animation:arrowFloat 2.6s ease-in-out infinite; }@keyframes arrowFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }.status-line { display:flex; align-items:center; justify-content:center; gap:.55rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }.status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }.is-open { color:var(--page-ink); }.is-open .status-dot { background:var(--aw-naranjo); box-shadow:0 0 0 3px rgba(242,106,27,.25); }.is-closed { color:var(--muted); }.socials { display:flex; align-items:center; justify-content:center; gap:.7rem; }.social-link { display:inline-flex; align-items:center; justify-content:center; color:var(--page-ink); text-decoration:none; transition:transform .22s ease,color .22s ease,filter .22s ease; }.social-link:hover,.social-link:focus-visible,.social-link:active { transform:translateY(-2px); outline:none; }.social-link:hover,.social-link:focus-visible,.social-link:active { color:var(--aw-naranjo); }.social-link svg { width:21px; height:21px; fill:currentColor; }
+/* Fondo: cotas de nivel en <canvas> (assets/js/fondo-cotas.js). El stage es
+   tinta liso: si no hay WebGL, eso es lo que se ve. Al pasar sobre un botón
+   (o con "Historia" abierta) las curvas se atenúan para que el texto mande;
+   sólo opacidad: un blur sobre un canvas de pantalla completa sería caro. */
+.bg-stage { position:fixed; inset:0; pointer-events:none; z-index:0; background:var(--aw-tinta); opacity:1; transition:opacity .42s; overflow:hidden; }
+#topo { display:block; width:100%; height:100%; transition:opacity 260ms cubic-bezier(.2,.9,.2,1); }
+body.bg-dim #topo { opacity:.45; }
+/* Lectura de coordenadas tipo CAD junto al cursor: sólo en escritorio
+   ancho (en celular chocaría con el pie de página). */
+.topo-readout { position:fixed; left:max(18px,env(safe-area-inset-left,0px)); bottom:calc(env(safe-area-inset-bottom,0px) + 16px); font:500 .7rem/1.5 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.06em; color:rgba(255,255,255,.5); white-space:pre; display:none; }
+@media (hover:hover) and (pointer:fine) and (min-width:900px) { .topo-readout { display:block; } }
+main { position:relative; z-index:2; display:grid; min-height:100dvh; place-items:center; padding:clamp(1rem,3vh,2rem) 2rem; }.home-card { display:flex; width:min(92vw,760px); flex-direction:column; align-items:center; gap:clamp(.55rem,1.8vh,1.15rem); }.menu-footer { display:flex; flex-direction:column; align-items:center; gap:.4rem; padding-bottom:clamp(1rem,3vh,1.6rem); }.footer-row { display:flex; align-items:center; justify-content:center; gap:.85rem; }.footer-sep { color:var(--muted); font-size:.85rem; user-select:none; }.footer-location { font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--aw-naranjo); text-align:center; }.lang-switch { display:flex; align-items:center; justify-content:center; gap:.4rem; }.lang-btn { background:none; border:0; padding:0; font:700 .72rem/1 var(--font-ui); letter-spacing:.18em; text-transform:uppercase; color:var(--muted); cursor:pointer; transition:color .18s ease,transform .18s ease; }.lang-btn.is-active { color:var(--page-ink); }.lang-btn:active:not(.is-active) { color:var(--page-ink); transform:translateY(-1px); }.lang-sep { font-size:.6rem; color:var(--muted); user-select:none; }.eyebrow,.subtitle { color:var(--muted); letter-spacing:.12em; text-align:center; text-transform:uppercase; }.eyebrow { font-size:1rem; }h1 { max-width:760px; font:800 clamp(1.9rem,min(7vw,6.4vh),3.6rem)/.92 var(--font-title); letter-spacing:.01em; text-align:center; text-transform:uppercase; }.choice-list { position:relative; display:flex; width:min(100%,470px); flex-direction:column; gap:.62rem; padding:0 2rem; }.choice-btn { --btn-rgb:216,216,216; width:100%; border:1.5px solid var(--outline); background:transparent; color:var(--page-ink); font:800 clamp(1.15rem,4vw,1.42rem)/1.2 var(--font-ui); letter-spacing:.04em; padding:clamp(.55rem,1.5vh,.84rem) 1rem; text-align:center; text-decoration:none; text-transform:uppercase; transition:.22s; }.choice-btn[hidden] { display:none; }.choice-btn:focus-visible { outline:none; transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); }.choice-label { display:inline-block; }.is-locked { cursor:not-allowed; }.btn-shake-wrap { display:contents; }.choice-btn.is-shaking .btn-shake-wrap { display:inline-block; animation:lockedShake 420ms ease; }@keyframes lockedShake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-6px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-4px); } 80% { transform:translateX(3px); } }.hover-arrow { position:absolute; top:0; width:24px; height:24px; opacity:.8; pointer-events:none; will-change:transform; transition:transform 620ms cubic-bezier(.22,1,.36,1); }.hover-arrow-left { left:0; }.hover-arrow-right { right:0; }.hover-arrow svg { width:100%; height:100%; display:block; fill:none; stroke:var(--aw-naranjo); stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; animation:arrowFloat 2.6s ease-in-out infinite; }@keyframes arrowFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }.status-line { display:flex; align-items:center; justify-content:center; gap:.55rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }.status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }.is-open { color:var(--page-ink); }.is-open .status-dot { background:var(--aw-naranjo); box-shadow:0 0 0 3px rgba(242,106,27,.25); }.is-closed { color:var(--muted); }.socials { display:flex; align-items:center; justify-content:center; gap:.7rem; }.social-link { display:inline-flex; align-items:center; justify-content:center; color:var(--page-ink); text-decoration:none; transition:transform .22s ease,color .22s ease,filter .22s ease; }.social-link:focus-visible,.social-link:active { transform:translateY(-2px); outline:none; color:var(--aw-naranjo); }.social-link svg { width:21px; height:21px; fill:currentColor; }
 @keyframes riseIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }@keyframes arrowIn { from { opacity:0; } to { opacity:.8; } }
 body:not(.page-ready) .menu-footer,body:not(.page-ready) .home-logo,body:not(.page-ready) .eyebrow,body:not(.page-ready) h1,body:not(.page-ready) .choice-btn,body:not(.page-ready) .subtitle,body:not(.page-ready) .status-line,body:not(.page-ready) .hover-arrow { opacity:0; }
 body.page-ready h1,body.page-ready .eyebrow,body.page-ready .home-logo { animation:riseIn 860ms cubic-bezier(.2,.9,.2,1) 180ms backwards; }body.page-ready .choice-btn { animation:riseIn 780ms cubic-bezier(.2,.9,.2,1) backwards; }body.page-ready .choice-btn:nth-of-type(1) { animation-delay:820ms; }body.page-ready .choice-btn:nth-of-type(2) { animation-delay:980ms; }body.page-ready .choice-btn:nth-of-type(3) { animation-delay:1140ms; }body.page-ready .subtitle { animation:riseIn 760ms cubic-bezier(.2,.9,.2,1) 1620ms backwards; }body.page-ready .status-line { animation:riseIn 700ms cubic-bezier(.2,.9,.2,1) 1700ms backwards; }body.page-ready .hover-arrow { animation:arrowIn 760ms cubic-bezier(.2,.9,.2,1) 1620ms backwards; }body.page-ready .menu-footer { animation:riseIn 700ms cubic-bezier(.2,.9,.2,1) 1780ms backwards; }
@@ -19,7 +22,7 @@ body.page-ready h1,body.page-ready .eyebrow,body.page-ready .home-logo { animati
 /* Salida al dejar el Home de verdad (click en "Catálogo Láser", etc. —
    cualquier link que navega a otra página). */
 .leaving .menu-footer,.leaving .home-logo,.leaving .eyebrow,.leaving h1,.leaving .choice-btn,.leaving .subtitle,.leaving .status-line,.leaving .hover-arrow,.leaving .panel-back { opacity:0; transform:translateY(10px); transition:opacity .22s ease,transform .22s ease; }
-.leaving .video-stage { opacity:0 !important; transition:opacity .26s ease; }
+.leaving .bg-stage { opacity:0 !important; transition:opacity .26s ease; }
 /* Sello del Home: sello completo negativo del Manual de marca (assets/marca/,
    copia sin modificar), centrado sobre el menú. El tamaño sigue al alto de
    la pantalla para que todo el menú quepa sin scroll; desde ~800 px de alto
@@ -27,13 +30,13 @@ body.page-ready h1,body.page-ready .eyebrow,body.page-ready .home-logo { animati
    sombras ni color (manual §7). */
 .home-logo { display:block; width:clamp(150px,25vh,260px); }
 @media (max-height:700px) { .home-logo { width:clamp(130px,21vh,260px); } }
-.home-logo-mark { display:block; width:100%; height:auto; }
+.home-logo-mark { display:block; width:100%; height:auto; will-change:transform; }
 body.is-touch .hover-arrow { display:none; }   /* afordancia de hover: no aplica en táctil */
 body.page-ready .choice-btn[data-track-id="disenar-idea"] { animation-delay:1300ms; }
 body.page-ready .choice-btn[data-action="bio"] { animation-delay:1450ms; }
 
 /* Salida hacia la sección "Historia": igual que .leaving pero SIN apagar
-   video-stage (ese fondo sigue durante toda la sección, ver JS:
+   bg-stage (ese fondo sigue durante toda la sección, ver JS:
    openBio/closeBio) NI el menu-footer (idiomas/RRSS deben seguir visibles
    también dentro de "Historia"). */
 .menu-hiding .home-logo,.menu-hiding .eyebrow,.menu-hiding h1,.menu-hiding .choice-btn,.menu-hiding .subtitle,.menu-hiding .status-line,.menu-hiding .hover-arrow { opacity:0; transform:translateY(10px); transition:opacity .22s ease,transform .22s ease; }
@@ -116,7 +119,7 @@ body.bio-open .home-card { display:none; }
   cursor:pointer;
   transition:transform .2s cubic-bezier(.2,.9,.2,1),background-color .2s ease,border-color .2s ease,color .2s ease,filter .2s ease;
 }
-.panel-back:hover,.panel-back:focus-visible { transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); outline:none; }
+.panel-back:focus-visible { transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); outline:none; }
 .panel-back:focus-visible { outline:2px solid var(--page-ink); outline-offset:3px; }
 .panel-back:active { transform:none; filter:brightness(.88); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); }
 
@@ -134,3 +137,63 @@ body.bio-ready #bio-back { animation:riseIn 560ms cubic-bezier(.2,.9,.2,1) 380ms
 @media (max-width:620px) { main { padding:1rem; }h1 { font-size:clamp(1.5rem,8vw,2.3rem); }.bio-scroll { max-height:44vh; } }
 /* Logo de la app junto a "Hablemos" (ver setLabel() en main.js). */
 .label-logo { display:inline-block; width:auto; height:1.05em; margin-left:.4em; vertical-align:-.14em; }
+/* :hover sólo con mouse real. En táctil el navegador simula :hover al tocar y
+   no lo suelta hasta el próximo toque en otro lado: el botón quedaba blanco
+   (o el ícono naranjo) después de soltar el dedo. En táctil basta :active.
+   Mismo criterio que assets/css/catalog-app.css. */
+@media (hover:hover) and (pointer:fine) {
+  .choice-btn:hover { outline:none; transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); }
+  .lang-btn:hover:not(.is-active) { color:var(--page-ink); transform:translateY(-1px); }
+  .social-link:hover { transform:translateY(-2px); color:var(--aw-naranjo); }
+  .panel-back:hover { transform:translateY(-2px); background:var(--aw-blanco); border-color:var(--aw-blanco); color:var(--aw-tinta); }
+}
+/* Presionar un botón del menú (clic o toque): naranjo láser sólido y letras
+   blancas, igual en escritorio y celular. Va al final y con más
+   especificidad para ganarle al :hover blanco. .is-pressed (main.js) lo
+   sostiene un momento: un toque rápido dura muy poco para alcanzar a verse. */
+.choice-btn:active:not(.is-locked),.choice-btn.is-pressed { transform:translateY(0); background:var(--aw-naranjo); border-color:var(--aw-naranjo); color:var(--aw-blanco); transition-duration:.06s; }
+
+/* ── PANTALLA COMPLETA (viewport-fit=cover) ──
+   El fondo de cotas llega hasta los bordes físicos (muesca, isla y barra de
+   inicio del iPhone; antes Safari dejaba ahí franjas lisas que cortaban el
+   fondo). Sólo el contenido se aparta de esas zonas con env(safe-area-*). */
+main { padding:calc(clamp(1rem,3vh,2rem) + env(safe-area-inset-top,0px)) max(2rem,env(safe-area-inset-right,0px)) calc(clamp(1rem,3vh,2rem) + env(safe-area-inset-bottom,0px)) max(2rem,env(safe-area-inset-left,0px)); }
+@media (max-width:620px) { main { padding:calc(1rem + env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) max(1rem,env(safe-area-inset-left,0px)); } }
+
+/* ── TELÉFONO ─────────────────────────────────────────────────────
+   .home-menu (saludo + pregunta + botones) no tiene caja propia: sus hijos
+   siguen siendo parte de la columna de .home-card como siempre. */
+.home-menu { display:contents; }
+
+/* Teléfono vertical: interfaz y sello un poco más chicos, para que quede
+   más fondo a la vista para tocar. */
+@media (max-width:620px) and (orientation:portrait) {
+  .home-card { gap:clamp(.45rem,1.5vh,.95rem); }
+  .home-logo { width:clamp(124px,21vh,210px); }
+  .eyebrow { font-size:.9rem; }
+  h1 { font-size:clamp(1.4rem,7.2vw,2.1rem); }
+  .choice-list { gap:.5rem; }
+  .choice-btn { font-size:clamp(1.02rem,3.6vw,1.25rem); padding:clamp(.5rem,1.3vh,.72rem) .9rem; }
+}
+
+/* Teléfono horizontal (pantalla baja + táctil; no aplica en computador ni
+   tablet): dos columnas. Izquierda: sello, subtítulo, horario, redes,
+   idioma y ubicación. Derecha: saludo, pregunta y botones. La sección
+   "Historia" ocupa la columna derecha (la izquierda conserva el pie). */
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse) {
+  main { height:100dvh; min-height:0; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); grid-template-rows:1fr auto auto auto auto 1fr; column-gap:clamp(1.5rem,6vw,4rem); row-gap:.45rem; place-items:center; padding:calc(.75rem + env(safe-area-inset-top,0px)) max(1.5rem,env(safe-area-inset-right,0px)) calc(.75rem + env(safe-area-inset-bottom,0px)) max(1.5rem,env(safe-area-inset-left,0px)); }
+  .home-card { display:contents; }
+  .home-logo { grid-column:1; grid-row:2; width:clamp(92px,30vh,150px); }
+  .subtitle { grid-column:1; grid-row:3; font-size:.78rem; }
+  .status-line { grid-column:1; grid-row:4; font-size:.8rem; }
+  .menu-footer { grid-column:1; grid-row:5; padding-bottom:0; margin-top:.35rem; }
+  .home-menu { display:flex; flex-direction:column; align-items:center; gap:.45rem; grid-column:2; grid-row:1 / -1; width:100%; }
+  .eyebrow { font-size:.8rem; }
+  h1 { font-size:clamp(1.3rem,8vh,1.9rem); }
+  .choice-list { width:min(100%,400px); gap:.42rem; padding:0; }
+  .choice-btn { font-size:clamp(.95rem,4.6vh,1.15rem); padding:clamp(.38rem,1.8vh,.6rem) .8rem; }
+  .bio-panel { grid-column:2; grid-row:1 / -1; width:100%; max-height:calc(100dvh - 1.5rem); gap:.6rem; }
+  .bio-title { font-size:clamp(1.4rem,9vh,2rem); }
+  .bio-scroll { max-height:58dvh; }
+  .bio-text { font-size:.95rem; }
+}

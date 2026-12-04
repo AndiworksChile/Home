@@ -18,12 +18,13 @@ function trackEvent(name, params) {
   if (window.AW && typeof window.AW.trackEvent === 'function') window.AW.trackEvent(name, params);
 }
 const themes = ['theme-gray', 'theme-red', 'theme-blue', 'theme-green', 'theme-yellow', 'theme-purple'];
-let bioActive = false;     /* mientras es true, el fondo (color+video) del botón "Historia" queda fijo */
+let bioActive = false;     /* mientras es true, el fondo atenuado del botón "Historia" queda fijo */
 const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canAnimate = !prefersReduce && typeof document.createElement('div').animate === 'function';
 const IS_TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 if (IS_TOUCH) document.body.classList.add('is-touch');
-let lastIndex = 0;
+/* Las flechas parten en el primer botón VISIBLE (hoy "Catálogo Paramétrico" va oculto). */
+let lastIndex = Math.max(0, buttons.findIndex((b) => !b.hidden));
 
 const I18N = {
   es: {
@@ -33,6 +34,11 @@ const I18N = {
     open: 'Abierto ahora',
     closed: 'Cerrado ahora',
     soon: 'Próximamente',
+    wa: {
+      hello: 'Hola AndiWorks',
+      idea: 'Hola AndiWorks, quiero hablar contigo',
+      quote: '¡Hola! Quiero cotizar un trabajo de corte y grabado láser.\nAdjunto mi archivo en formato vectorial (.dxf, .dwg o .ai), diferenciando las líneas de corte y de grabado.\nQuedo atento a tu respuesta, ¡gracias!',
+    },
     buttons: [
       { default: 'Catálogo Paramétrico', hover: 'Ver catálogo' },
       { default: 'Catálogo Láser', hover: 'Ver catálogo láser' },
@@ -45,8 +51,8 @@ const I18N = {
       back: 'Volver al menú',
       text: [
         '<strong>Somos una gran empresa... compuesta por una persona.</strong>',
-        'Soy Andrés Baeza Jordán, tengo 31 años, soy arquitecto de profesión y desde siempre me ha apasionado diseñar y fabricar cosas.',
-        'Hace 8 años decidí dejar mi trabajo tradicional para emprender por mi cuenta. Comencé fabricando letreros, stands, exhibidores y otros productos personalizados para marcas y emprendimientos. Esa etapa me permitió mucho más que aprender a fabricar: aprendí a trabajar con clientes, materiales, proveedores, tiempos, entregas y todos esos detalles que aparecen cuando una idea deja de estar en el computador y se convierte en algo real. Poco a poco, fui construyendo AndiWorks mientras seguía aprendiendo y experimentando por mi cuenta.',
+        'Soy Andrés Baeza Jordán, tengo {edad} años, soy arquitecto de profesión y desde siempre me ha apasionado diseñar y fabricar cosas.',
+        'Hace {anios} años decidí dejar mi trabajo tradicional para emprender por mi cuenta. Comencé fabricando letreros, stands, exhibidores y otros productos personalizados para marcas y emprendimientos. Esa etapa me permitió mucho más que aprender a fabricar: aprendí a trabajar con clientes, materiales, proveedores, tiempos, entregas y todos esos detalles que aparecen cuando una idea deja de estar en el computador y se convierte en algo real. Poco a poco, fui construyendo AndiWorks mientras seguía aprendiendo y experimentando por mi cuenta.',
         'Hoy quiero volver a juntar dos cosas que han estado presentes durante toda mi vida: <strong>el diseño y la fabricación</strong>.',
         'Quiero diseñar y fabricar muebles que formen parte de nuestros espacios y de nuestra vida cotidiana: muebles bien diseñados, que puedas adaptar a tus necesidades y gustos sin tener que diseñarlos desde cero.',
         '<em>La idea es sencilla:</em> eliges un mueble, lo personalizas según como lo quieras —sus medidas, distribución, puertas, cajones, materiales o terminaciones—, ves en <em>tiempo real</em> cómo va quedando y, cuando estás conforme con el resultado, <em>lo mandas a fabricar.</em>',
@@ -64,6 +70,11 @@ const I18N = {
     open: 'Open now',
     closed: 'Closed now',
     soon: 'Coming soon',
+    wa: {
+      hello: 'Hi AndiWorks',
+      idea: "Hi AndiWorks, I'd like to talk with you",
+      quote: "Hi! I'd like a quote for a laser cutting and engraving job.\nI'm attaching my file in vector format (.dxf, .dwg or .ai), with cutting and engraving lines kept separate.\nLooking forward to your reply, thanks!",
+    },
     buttons: [
       { default: 'Parametric Catalogue', hover: 'See catalogue' },
       { default: 'Laser Catalogue', hover: 'See laser catalogue' },
@@ -76,8 +87,8 @@ const I18N = {
       back: 'Back to menu',
       text: [
         "<strong>We're a big company... made up of one person.</strong>",
-        "I'm Andrés Baeza Jordán, I'm 31, an architect by training, and I've always been passionate about designing and making things.",
-        '8 years ago I decided to leave my traditional job to start my own business. I began by making signs, stands, displays and other custom products for brands and small businesses. That stage taught me much more than how to build things: I learned to work with clients, materials, suppliers, timelines, deliveries and all those details that show up when an idea leaves the computer and becomes something real. Little by little, I built AndiWorks while I kept learning and experimenting on my own.',
+        "I'm Andrés Baeza Jordán, I'm {edad}, an architect by training, and I've always been passionate about designing and making things.",
+        '{anios} years ago I decided to leave my traditional job to start my own business. I began by making signs, stands, displays and other custom products for brands and small businesses. That stage taught me much more than how to build things: I learned to work with clients, materials, suppliers, timelines, deliveries and all those details that show up when an idea leaves the computer and becomes something real. Little by little, I built AndiWorks while I kept learning and experimenting on my own.',
         'Today I want to bring together two things that have been part of my whole life: <strong>design and fabrication</strong>.',
         'I want to design and make furniture that becomes part of our spaces and our everyday lives: well-designed furniture that you can adapt to your needs and taste without having to design it from scratch.',
         "<em>The idea is simple:</em> you choose a piece, customise it the way you want it —its dimensions, layout, doors, drawers, materials or finishes—, see how it's coming together in <em>real time</em> and, once you're happy with the result, <em>you send it off to be made.</em>",
@@ -95,6 +106,11 @@ const I18N = {
     open: '现在营业',
     closed: '现在休息',
     soon: '敬请期待',
+    wa: {
+      hello: '你好 AndiWorks',
+      idea: '你好 AndiWorks，我想和你聊聊',
+      quote: '你好！我想为激光切割和雕刻工作询价。\n附上我的矢量格式文件（.dxf、.dwg 或 .ai），切割线和雕刻线已区分。\n期待你的回复，谢谢！',
+    },
     buttons: [
       { default: '参数化产品目录', hover: '查看目录' },
       { default: '激光产品目录', hover: '查看激光产品目录' },
@@ -107,8 +123,8 @@ const I18N = {
       back: '返回菜单',
       text: [
         '<strong>我们是一家“大公司”……其实只有我一个人。</strong>',
-        '我是安德烈斯·巴埃萨·霍尔丹（Andrés Baeza Jordán），31岁，建筑师出身，一直热爱设计和制作各种东西。',
-        '8年前，我决定辞去传统工作，自己创业。最初为品牌和创业者制作招牌、展台、展示架以及其他定制产品。那段经历让我学到的远不止制作本身：我学会了如何与客户、材料、供应商、工期和交付打交道，以及处理一个想法从电脑走向现实时出现的种种细节。就这样，我一边学习、一边尝试，一点一点地建立起了 AndiWorks。',
+        '我是安德烈斯·巴埃萨·霍尔丹（Andrés Baeza Jordán），{edad}岁，建筑师出身，一直热爱设计和制作各种东西。',
+        '{anios}年前，我决定辞去传统工作，自己创业。最初为品牌和创业者制作招牌、展台、展示架以及其他定制产品。那段经历让我学到的远不止制作本身：我学会了如何与客户、材料、供应商、工期和交付打交道，以及处理一个想法从电脑走向现实时出现的种种细节。就这样，我一边学习、一边尝试，一点一点地建立起了 AndiWorks。',
         '如今，我想把贯穿我一生的两件事重新结合在一起：<strong>设计与制造</strong>。',
         '我想设计并制作能够融入我们空间和日常生活的家具：设计精良、可以根据你的需求和喜好调整，而无需从零开始设计。',
         '<em>想法很简单：</em>你选择一件家具，按自己的想法进行定制——尺寸、布局、门、抽屉、材料或表面处理——<em>实时</em>看到它的样子，满意之后，<em>就可以下单制作。</em>',
@@ -166,23 +182,73 @@ function setLabel(button, label) {
   }
 }
 
-/* El efecto blur sobre el video de fondo (en reproducción todo el tiempo)
-   es la única reacción que queda ligada al hover/tap de los botones — antes
-   cada botón tenía su propio video, ahora es uno solo por dispositivo. */
-function setVideoBlur(active) {
-  document.body.classList.toggle('video-blurred', active);
+/* Atenúa las cotas del fondo (assets/js/fondo-cotas.js) mientras se pasa
+   sobre un botón o está abierta "Historia", para que el texto mande. */
+function setBgDim(active) {
+  document.body.classList.toggle('bg-dim', active);
 }
+
+/* Botón presionado: naranjo sólido (ver .is-pressed en styles.css). Un toque
+   rápido dura muy poco para que :active alcance a verse, así que se sostiene
+   un momento; si el botón navega, queda así hasta que la página se va. */
+function pressFlash(button, stay) {
+  button.classList.add('is-pressed');
+  clearTimeout(button._pressTimer);
+  if (!stay) button._pressTimer = setTimeout(() => button.classList.remove('is-pressed'), 380);
+}
+/* Safari en iOS sólo aplica :active si hay algún listener de toque. */
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 function texts() {
   return I18N[currentLang] || I18N.es;
 }
 
+/* Hora actual EN SANTIAGO (no la del visitante): quien entra desde otro país
+   debe ver si el taller está abierto según la hora de Chile. Intl ya conoce
+   el horario de verano chileno. Devuelve { day: 0-6 (0 = domingo), minutes }. */
+function santiagoNow() {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Santiago', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+    }).formatToParts(now);
+    const get = (type) => (parts.find((p) => p.type === type) || {}).value;
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const minutes = (parseInt(get('hour'), 10) % 24) * 60 + parseInt(get('minute'), 10);
+    if (day >= 0 && !Number.isNaN(minutes)) return { day, minutes };
+  } catch (e) {}
+  return { day: now.getDay(), minutes: now.getHours() * 60 + now.getMinutes() };   /* navegador sin Intl: hora local */
+}
+
+/* Fechas que avanzan solas: la edad (nacimiento 17-03-1995) y los años desde
+   que partió AndiWorks (2018), calculados con la fecha de Santiago. */
+const BIRTH = { y: 1995, m: 3, d: 17 };
+const START_YEAR = 2018;
+function santiagoDate() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Santiago', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+    const get = (type) => parseInt((parts.find((p) => p.type === type) || {}).value, 10);
+    const y = get('year'); const m = get('month'); const d = get('day');
+    if (y && m && d) return { y, m, d };
+  } catch (e) {}
+  const now = new Date();
+  return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+}
+function bioVars() {
+  const t = santiagoDate();
+  const birthdayPassed = t.m > BIRTH.m || (t.m === BIRTH.m && t.d >= BIRTH.d);
+  return { edad: t.y - BIRTH.y - (birthdayPassed ? 0 : 1), anios: t.y - START_YEAR };
+}
+/* Reemplaza {edad} y {anios} en los textos de la Historia. */
+function fillBio(html) {
+  const v = bioVars();
+  return html.replace(/\{edad\}/g, v.edad).replace(/\{anios\}/g, v.anios);
+}
+
 function updateOpenStatus() {
   const line = document.querySelector('#status-line');
   const text = document.querySelector('#status-text-home');
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const day = now.getDay();
+  const { day, minutes } = santiagoNow();
   const open = (day >= 1 && day <= 5 && minutes >= 540 && minutes < 1080) || (day === 6 && minutes >= 600 && minutes < 840);
   line.classList.toggle('is-open', open);
   line.classList.toggle('is-closed', !open);
@@ -222,8 +288,13 @@ function applyLang(lang, animate) {
     if (bioTitleEl) bioTitleEl.textContent = t.bio.title;
     /* innerHTML (no textContent) para conservar <strong>/<em> del texto — el
        contenido viene solo del objeto I18N de arriba, nunca de input externo. */
-    bioTextEls.forEach((el, i) => { if (t.bio.text[i] != null) el.innerHTML = t.bio.text[i]; });
+    bioTextEls.forEach((el, i) => { if (t.bio.text[i] != null) el.innerHTML = fillBio(t.bio.text[i]); });
     if (bioBackBtn) bioBackBtn.textContent = t.bio.back;
+    /* Mensajes de WhatsApp prellenados en el idioma de la página. */
+    const waHref = (msg) => `https://wa.me/56953706307?text=${encodeURIComponent(msg)}`;
+    const waLinks = { 'laser-cotizador': t.wa.quote, 'disenar-idea': t.wa.idea };
+    buttons.forEach((b) => { if (waLinks[b.dataset.trackId]) b.href = waHref(waLinks[b.dataset.trackId]); });
+    socialLinks.forEach((a) => { if (a.dataset.brand === 'whatsapp') a.href = waHref(t.wa.hello); });
     updateOpenStatus();
   };
 
@@ -234,7 +305,10 @@ function applyLang(lang, animate) {
   }
 
   killSwap();
-  const flipEls = [...homeCard.children];
+  /* .home-menu es display:contents (sin caja propia) salvo en el teléfono
+     horizontal: en ese caso se animan sus hijos, si no, el bloque entero. */
+  const flipEls = [...homeCard.children].flatMap((el) =>
+    el.classList.contains('home-menu') && getComputedStyle(el).display === 'contents' ? [...el.children] : [el]);
   flipEls.forEach((el) => { el.style.transition = ''; el.style.transform = ''; });
 
   // 1. Fade every text out (opacity + blur only — position is handled by the FLIP below).
@@ -323,13 +397,16 @@ function leaveHome(href) {
    negra) para siempre. `pageshow` con `persisted` detecta ese caso y
    deshace la clase. */
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) document.body.classList.remove('leaving');
+  if (event.persisted) {
+    document.body.classList.remove('leaving');
+    buttons.forEach((b) => b.classList.remove('is-pressed'));
+  }
 });
 
 /* Sección "Historia": el texto/botones del menú se desvanecen (igual que al
-   ir al catálogo) pero el color y el video de fondo del botón se MANTIENEN
-   fijos durante toda la sección — por eso usa su propia clase ".menu-hiding"
-   en vez de ".leaving" (esa sí apaga video-stage, pensada para
+   ir al catálogo) pero el fondo atenuado se MANTIENE fijo durante toda la
+   sección — por eso usa su propia clase ".menu-hiding"
+   en vez de ".leaving" (esa sí apaga bg-stage, pensada para
    cuando de verdad se navega a otra página). "Volver al menú" hace el
    camino inverso y recién ahí vuelve el fondo gris por defecto. */
 let bioTimer;
@@ -337,13 +414,11 @@ function openBio(button) {
   clearTimeout(bioTimer);
   bioActive = true;
   trackEvent('bio_open');
-  /* El fondo temático (video + oscurecido) es cosa del hover de escritorio;
-     en táctil el fondo de video va por su cuenta (autoplay nativo), así que acá
-     no se toca. */
+  /* El tema y las flechas son cosa del hover de escritorio; en táctil no se tocan. */
   if (button && !IS_TOUCH) { setTheme(button.dataset.theme); positionArrowsAt(button); }
-  /* El blur del video se mantiene durante toda la sección para que el
+  /* La atenuación del fondo se mantiene durante toda la sección para que el
      texto se lea mejor (en táctil, además, el tap es su único disparador). */
-  setVideoBlur(true);
+  setBgDim(true);
   document.body.classList.add('menu-hiding');
   const after = () => {
     document.body.classList.remove('menu-hiding');
@@ -369,7 +444,7 @@ function closeBio() {
     bioPanel.hidden = true;
     bioActive = false;
     setTheme('gray');
-    setVideoBlur(false);
+    setBgDim(false);
   };
   if (!canAnimate) { after(); return; }
   bioTimer = setTimeout(after, 220);
@@ -383,11 +458,11 @@ buttons.forEach((button, index) => {
     setTheme(button.dataset.theme);
     positionArrowsAt(button);   /* las flechas siguen a CUALQUIER botón */
     setLabel(button, button.dataset.labelHover || button.dataset.labelDefault);
-    setVideoBlur(true);
+    setBgDim(true);
   };
   const hide = () => {
     setLabel(button, button.dataset.labelDefault);
-    if (!bioActive) setVideoBlur(false);   /* con "Historia" abierta el blur se queda */
+    if (!bioActive) setBgDim(false);   /* con "Historia" abierta la atenuación se queda */
   };
 
   if (!IS_TOUCH) {
@@ -423,6 +498,7 @@ buttons.forEach((button, index) => {
        táctil no existe ese paso — el fondo va por su cuenta (autoplay
        nativo) y el tap solo dispara la animación de
        salida/entrada correspondiente, sin espera artificial de por medio. */
+    pressFlash(button, !isBio && !opensBlank);
     if (isBio) { event.preventDefault(); openBio(button); return; }
     if (opensBlank) return;   // WhatsApp, etc.: sigue su click normal (nueva pestaña)
     event.preventDefault();
@@ -434,20 +510,68 @@ if (!IS_TOUCH) {
   choiceList.addEventListener('mouseleave', () => {
     if (bioActive) return;   /* su fondo se mantiene fijo mientras "Historia" está abierta */
     setTheme('gray');
-    setVideoBlur(false);
+    setBgDim(false);
     buttons.forEach((button) => setLabel(button, button.dataset.labelDefault));
   });
 }
 
-/* ── FONDO DE VIDEO ──
-   Se maneja entero en el script inline del index, que corre durante el parseo
-   (antes que este archivo, que va con defer). No duplicar la lógica acá: dos
-   scripts llamando play()/pause() sobre el mismo <video> es justamente lo que
-   rompía la reproducción en móvil. */
+/* ── FONDO ──
+   Las cotas de nivel viven en assets/js/fondo-cotas.js (archivo autónomo);
+   acá sólo se atenúan con setBgDim(). */
 
 window.addEventListener('resize', () => {
   moveArrows(lastIndex);
 });
+
+/* ── SELLO QUE SE INCLINA CON EL TELÉFONO ──
+   En teléfonos con giroscopio el sello se inclina levemente (máx. ±14°, en
+   3D, sin sombras) según cómo se mueve el equipo, y vuelve solo a quedar
+   derecho cuando el teléfono se queda quieto: la posición "neutra" sigue de
+   a poco a como se sostiene. Los navegadores sólo entregan el giroscopio en
+   HTTPS (en un servidor local por http no hace nada).
+   iPhone (iOS 13+) exige pedir permiso con un toque: se pide en el primer
+   toque sobre el fondo (nunca sobre un botón o enlace, para no interrumpir
+   la navegación). Android y otros lo entregan sin preguntar. */
+(() => {
+  const logo = document.querySelector('.home-logo-mark');
+  if (!logo || prefersReduce || !IS_TOUCH || !window.isSecureContext || typeof DeviceOrientationEvent === 'undefined') return;
+  const MAX = 14;
+  const clamp = (v) => Math.max(-MAX, Math.min(MAX, v));
+  let base = null, lastE = 0, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lastF = 0;
+
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    /* ejes según cómo se sostiene el teléfono (vertical u horizontal) */
+    const ang = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+    let x = e.beta, y = e.gamma;
+    if (ang === 90) { x = -e.gamma; y = e.beta; }
+    else if (ang === -90 || ang === 270) { x = e.gamma; y = -e.beta; }
+    else if (ang === 180) { x = -e.beta; y = -e.gamma; }
+    const dt = lastE ? Math.min(100, e.timeStamp - lastE) : 16; lastE = e.timeStamp;
+    if (!base) base = { x, y };
+    const k = 1 - Math.exp(-dt / 4000);   /* la posición neutra se reacomoda en ~4 s */
+    base.x += (x - base.x) * k; base.y += (y - base.y) * k;
+    tx = clamp((x - base.x) * 1.4); ty = clamp((y - base.y) * 1.4);   /* 1° de teléfono ≈ 1,4° de sello */
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    const dt = lastF ? Math.min(40, now - lastF) : 16; lastF = now;
+    const k = 1 - Math.exp(-dt / 90);     /* suavizado: sin temblores del sensor */
+    cx += (tx - cx) * k; cy += (ty - cy) * k;
+    logo.style.transform = `perspective(700px) rotateX(${(-cx).toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;
+    if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02) raf = requestAnimationFrame(tick);
+    else { raf = 0; lastF = 0; }
+  }
+  const listen = () => addEventListener('deviceorientation', onOrient, { passive: true });
+
+  if (typeof DeviceOrientationEvent.requestPermission !== 'function') { listen(); return; }
+  const ask = (ev) => {
+    if (ev.target.closest && ev.target.closest('a,button')) return;
+    document.removeEventListener('touchend', ask);
+    DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') listen(); }).catch(() => {});
+  };
+  document.addEventListener('touchend', ask, { passive: true });
+})();
 
 setInterval(updateOpenStatus, 60000);
 setTheme('gray');

@@ -62,6 +62,8 @@ const I18N = {
     badge: { wip: 'En fabricación', new: 'Nuevo', top: 'El más visto' },
     modeLabel: { media: '', '3d': 'Modelo 3D' },
     empty: 'Catálogo en desarrollo…',
+    waHello: 'Hola AndiWorks',
+    waProduct: 'Hola AndiWorks, me interesa: ',
   },
   en: {
     catSwitch: { productos: 'Parametric Catalogue', laser: 'Laser Catalogue' },
@@ -74,6 +76,8 @@ const I18N = {
     badge: { wip: 'In production', new: 'New', top: 'Most viewed' },
     modeLabel: { media: '', '3d': '3D model' },
     empty: 'Catalogue in progress…',
+    waHello: 'Hi AndiWorks',
+    waProduct: "Hi AndiWorks, I'm interested in: ",
   },
   zh: {
     catSwitch: { productos: '参数化产品目录', laser: '激光产品目录' },
@@ -86,6 +90,8 @@ const I18N = {
     badge: { wip: '制作中', new: '新品', top: '最受关注' },
     modeLabel: { media: '', '3d': '3D 模型' },
     empty: '目录建设中…',
+    waHello: '你好 AndiWorks',
+    waProduct: '你好 AndiWorks，我对这个产品感兴趣：',
   },
 };
 /* Cada página de catálogo puede pisar textos puntuales definiendo window.CATALOG_I18N_OVERRIDES ANTES de cargar este
@@ -868,8 +874,7 @@ function openOverlay(product, opener) {
   dock3dBtn.hidden = !product.model3d;
   dockMediaBtn.hidden = !hasMedia;
 
-  const wa = ovDock.querySelector('[data-act="whatsapp"]');
-  wa.href = `${product.links.whatsapp}?text=${encodeURIComponent('Hola AndiWorks, me interesa: ' + product.name)}`;
+  updateProductWaLink();
   ovDock.querySelector('[data-act="instagram"]').href = product.links.instagram;
 
   renderStage();
@@ -877,6 +882,14 @@ function openOverlay(product, opener) {
   overlay.hidden = false;
   document.addEventListener('keydown', onOverlayKey);
   ovClose.focus();
+}
+
+/* Mensaje de WhatsApp del producto en el idioma actual de la página (se
+   rearma también al cambiar de idioma con el overlay abierto). */
+function updateProductWaLink() {
+  if (!ovProduct) return;
+  const t = I18N[currentLang] || I18N.es;
+  ovDock.querySelector('[data-act="whatsapp"]').href = `${ovProduct.links.whatsapp}?text=${encodeURIComponent(t.waProduct + ovProduct.name)}`;
 }
 
 function finishClose() {
@@ -1020,7 +1033,12 @@ function applyLang(lang, animate) {
     const label = t.dock[btn.dataset.act];
     if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
   });
-  if (ovProduct && !overlay.hidden) { renderInfoText(); updateModeLabel(); }
+  if (ovProduct && !overlay.hidden) { renderInfoText(); updateModeLabel(); updateProductWaLink(); }
+
+  /* WhatsApp general de la barra superior, también en el idioma actual. */
+  document.querySelectorAll('.top-bar .social-link[data-brand="whatsapp"]').forEach((a) => {
+    a.href = `https://wa.me/56953706307?text=${encodeURIComponent(t.waHello)}`;
+  });
 
   track.querySelectorAll('.card-badge').forEach((b) => { b.textContent = t.badge[b.dataset.badge]; });
 
@@ -1062,6 +1080,9 @@ langButtons.forEach((b) => b.addEventListener('click', () => {
 }));
 
 /* ── INIT ────────────────────────────────────────────────────── */
+/* Año del pie de página: se actualiza solo cada año nuevo. */
+const footCredit = document.querySelector('.foot-credit');
+if (footCredit) footCredit.textContent = `© ${new Date().getFullYear()} AndiWorks`;
 renderMosaic();
 applyLang(detectLang());
 /* Al cargar las fuentes cambian las alturas de las barras: recalcula la grilla. */

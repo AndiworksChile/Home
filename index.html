@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="AndiWorks — diseño y fabricación de mobiliario paramétrico a medida: espejos, muebles y objetos con corte digital y modelado 3D.">
   <meta name="theme-color" content="#15181D">
   <meta property="og:type" content="website">
@@ -23,64 +23,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261028f">
-  <script src="assets/js/analytics.js" defer></script>
-  <script src="assets/js/main.js?v=20261015a" defer></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261203c">
+  <script src="assets/js/analytics.js?v=20261201a" defer></script>
+  <script src="assets/js/fondo-cotas.js?v=20261203a" defer></script>
+  <script src="assets/js/main.js?v=20261203d" defer></script>
 </head>
 <body>
-  <!-- `src` directo y un solo archivo: Safari en iOS no resuelve de forma
-       confiable el atributo `media` de <source>, y cuando falla se queda sin
-       ninguna fuente cargada (el video no arranca ni tocando la pantalla).
-       El script de abajo es inline y sin defer a propósito: fija el src
-       durante el parseo, antes de que el navegador evalúe el autoplay. -->
-  <div class="video-stage" aria-hidden="true">
-    <video id="bg-video" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <!-- Fondo: cotas de nivel interactivas dibujadas en <canvas> (WebGL), ver
+       assets/js/fondo-cotas.js. Reemplaza al video de fondo: no depende del
+       autoplay (que iOS bloquea en Modo de Bajo Consumo) ni pesa megas. Sin
+       WebGL o con "reducir movimiento" queda el fondo tinta liso / quieto. -->
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="topo"></canvas>
+    <p class="topo-readout" id="topo-readout"></p>
   </div>
-  <script>
-    (function () {
-      var video = document.getElementById('bg-video');
-      if (!video) return;
-      /* muted como propiedad (no solo atributo) es lo que iOS exige para
-         autorizar el autoplay silencioso. */
-      video.defaultMuted = true;
-      video.muted = true;
-      video.src = window.matchMedia('(max-aspect-ratio: 1/1)').matches
-        ? 'assets/video/Video02_V.mp4'
-        : 'assets/video/Video01_H.mp4';
-
-      function play() {
-        var attempt = video.play();
-        if (attempt && attempt.catch) attempt.catch(function () {});
-      }
-      play();
-      video.addEventListener('loadeddata', play);
-      video.addEventListener('canplay', play);
-      /* Último recurso: si el navegador bloqueó igual el autoplay, cualquier
-         gesto lo destraba. Se sigue escuchando hasta que arranque de verdad. */
-      ['touchstart', 'pointerdown', 'click'].forEach(function (type) {
-        document.addEventListener(type, function () {
-          if (video.paused) play();
-        }, { passive: true });
-      });
-    })();
-  </script>
   <main>
     <section class="home-card" aria-label="Navegación principal">
       <!-- Sello completo negativo (Manual de marca: en web manda el sello; el
            anillo ya dice ANDIWORKS · HECHO EN CHILE, así el protagonista del
            Home sigue siendo la pregunta). Fondo oscuro → versión -negativo. -->
       <div class="home-logo"><img class="home-logo-mark" src="assets/marca/sello-andiworks-icono-negativo.svg?v=20261028a" width="260" height="260" alt="AndiWorks.cl"></div>
+      <!-- .home-menu agrupa saludo + pregunta + botones. Es invisible para el
+           layout (display:contents) salvo en el teléfono horizontal, donde
+           forma la columna derecha (ver styles.css). -->
+      <div class="home-menu">
       <p class="eyebrow" id="home-eyebrow">¡Hola, bienvenido!</p>
       <h1 id="home-title">¿Qué quieres hacer?</h1>
       <div class="choice-list" id="choice-list">
         <span class="hover-arrow hover-arrow-left" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></span><span class="hover-arrow hover-arrow-right" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H6"></path><path d="m11 6-6 6 6 6"></path></svg></span>
-        <!-- Bloqueado por ahora (is-locked: se sacude al tocarlo, no navega).
-             Para habilitarlo basta con quitar la clase is-locked y aria-disabled. -->
-        <a class="choice-btn is-locked" data-theme="red" data-track-id="catalogo-parametrico" data-label-default="Catálogo Paramétrico" data-label-hover="Ver catálogo" href="catalogo/index.html" aria-disabled="true"><span class="btn-shake-wrap"><span class="choice-label">Catálogo Paramétrico</span></span></a>
+        <!-- Oculto por ahora (hidden): para enfocar las ventas sólo se muestra
+             el Catálogo Láser. Para volver a mostrarlo bloqueado (se sacude,
+             no navega) basta con quitar `hidden`; para habilitarlo del todo,
+             quitar además la clase is-locked y aria-disabled. -->
+        <a hidden class="choice-btn is-locked" data-theme="red" data-track-id="catalogo-parametrico" data-label-default="Catálogo Paramétrico" data-label-hover="Ver catálogo" href="catalogo/index.html" aria-disabled="true"><span class="btn-shake-wrap"><span class="choice-label">Catálogo Paramétrico</span></span></a>
         <a class="choice-btn" data-theme="blue" data-track-id="laser-catalogo" data-label-default="Catálogo Láser" data-label-hover="Ver catálogo láser" href="catalogo-laser/index.html"><span class="btn-shake-wrap"><span class="choice-label">Catálogo Láser</span></span></a>
         <a class="choice-btn" data-theme="purple" data-track-id="laser-cotizador" data-label-default="Servicio de corte y grabado láser" data-label-hover="Cotiza tu trabajo" href="https://wa.me/56953706307?text=%C2%A1Hola%21%20Quiero%20cotizar%20un%20trabajo%20de%20corte%20y%20grabado%20l%C3%A1ser.%0AAdjunto%20mi%20archivo%20en%20formato%20vectorial%20%28.dxf%2C%20.dwg%20o%20.ai%29%2C%20diferenciando%20las%20l%C3%ADneas%20de%20corte%20y%20de%20grabado.%0AQuedo%20atento%20a%20tu%20respuesta%2C%20%C2%A1gracias%21" target="_blank" rel="noopener noreferrer"><span class="btn-shake-wrap"><span class="choice-label">Servicio de corte y grabado láser</span></span></a>
         <a class="choice-btn" data-theme="green" data-track-id="disenar-idea" data-label-default="Diseñar una idea" data-label-hover="Hablemos" data-hover-logo href="https://wa.me/56953706307?text=Hola%20AndiWorks,%20quiero%20hablar%20contigo" target="_blank" rel="noopener noreferrer"><span class="btn-shake-wrap"><span class="choice-label">Diseñar una idea</span></span></a>
         <button type="button" class="choice-btn" data-theme="yellow" data-action="bio" data-track-id="historia" data-label-default="Historia" data-label-hover="Por dónde empezamos"><span class="btn-shake-wrap"><span class="choice-label">Historia</span></span></button>
+      </div>
       </div>
       <p class="subtitle" id="home-subtitle">AndiWorks + Mueblería y diseño personalizado</p>
       <p class="status-line" id="status-line"><span class="status-dot" aria-hidden="true"></span><span id="status-text-home">Abierto ahora</span></p>

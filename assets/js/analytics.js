@@ -9,10 +9,7 @@
  * también el snippet manual (a cloudflareinsights.com/cdn-cgi/rum) duplicaba
  * el conteo y, al no estar el sitio dado de alta para setup manual, tiraba
  * 404 + error de CORS en consola. Ver Cloudflare → Web Analytics para
- * confirmar que la inyección automática esté activada.
- *
- * Ver ANALITICAS.md en la raíz del proyecto para qué mide cada herramienta
- * y qué revisar en cada dashboard. */
+ * confirmar que la inyección automática esté activada. */
 
 (function () {
   var GA_ID = 'G-T3MKR9SY4T';

@@ -349,6 +349,7 @@ window.PRODUCTS = [
   {
     id: '21-stand-qr-el-club-barbershop',
     name: 'Porta QR El Club Barbershop',
+    year: '2025',
     description: 'Porta QR de acrílico, con código QR y letras en relieve. Grabado láser.',
     media: [
       { type: 'image', src: 'assets/products/21-stand-qr-el-club-barbershop/stand_qr_el_club_barbershop_1.webp' },
@@ -362,15 +363,15 @@ window.PRODUCTS = [
     links: { whatsapp: 'https://wa.me/56953706307', instagram: 'https://www.instagram.com/andiworks.cl/' },
   },
   {
-    id: '22-como-en-casa-cocian-vegana',
+    id: '22-como-en-casa-cocina-vegana',
     name: 'Letrero Como en Casa Cocina Vegana',
     year: '2022',
     description: 'Letrero circular de terciado full color de 35 cm de diámetro, con logo personalizado y piezas en relieve. Terminación lacada.',
     dimensions: [],
     media: [
-      { type: 'image', src: 'assets/products/22-como-en-casa-cocian-vegana/como_en_casa_cocian_vegana_1.webp' },
-      { type: 'image', src: 'assets/products/22-como-en-casa-cocian-vegana/como_en_casa_cocian_vegana_2.webp' },
-      { type: 'image', src: 'assets/products/22-como-en-casa-cocian-vegana/como_en_casa_cocian_vegana_3.webp' },
+      { type: 'image', src: 'assets/products/22-como-en-casa-cocina-vegana/como_en_casa_cocina_vegana_1.webp' },
+      { type: 'image', src: 'assets/products/22-como-en-casa-cocina-vegana/como_en_casa_cocina_vegana_2.webp' },
+      { type: 'image', src: 'assets/products/22-como-en-casa-cocina-vegana/como_en_casa_cocina_vegana_3.webp' },
     ],
     model3d: null,
     coverType: 'media',
@@ -649,7 +650,6 @@ window.PRODUCTS = [
   {
     id: '39-repisero-piercings-dorado',
     name: 'Repisero Piercings Dorado',
-    category: 'Objetos',
     year: '2026',
     description: 'Repisero de acrílico blanco de 3 mm, con letras en horizontal "PIERCINGS" en acrílico dorado espejado.',
     dimensions: ['18 cm', '8 cm', '10 cm'],
@@ -733,7 +733,7 @@ window.PRODUCTS = [
     ],
     model3d: { src: 'assets/products/43-exhibidor-qr-tiendita-diecast-y-junk/43-exhibidor-qr-tiendita-diecast-y-junk_modelo3d.glb', poster: 'assets/products/43-exhibidor-qr-tiendita-diecast-y-junk/43-exhibidor-qr-tiendita-diecast-y-junk_imagen1.webp' },
     coverType: 'media',
-    badges: ['top', 'new'],
+    badges: ['top'],
     links: { whatsapp: 'https://wa.me/56953706307', instagram: 'https://www.instagram.com/andiworks.cl/' },
   },
     {
@@ -743,7 +743,7 @@ window.PRODUCTS = [
     description: 'Porta QR de acrílico blanco de 3 mm, con logo, íconos de redes sociales y códigos QR en relieve y a color. Base de acrílico blanco de 6 mm.',
     dimensions: ['13 cm', '8 cm', '19 cm'],
     media: [
-      { type: 'video', src: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_video1.mp4', poster: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_imagen2.webp' },
+      { type: 'video', src: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_video1.mp4?v=20261201a', poster: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_imagen2.webp' },
       { type: 'image', src: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_imagen2.webp' },
       { type: 'image', src: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_imagen3.webp' },
       { type: 'image', src: 'assets/products/44-exhibidor-qr-eventos-bon-appetit/44-exhibidor-qr-eventos-bon-appetit_imagen4.webp' },
@@ -762,7 +762,7 @@ window.PRODUCTS = [
     description: 'Porta QR Tótem de acrílico transparente pintado blanco, con código QR y letras SII grabadas al interior. Base de acrílico negro de 6 mm.',
     dimensions: ['7 cm', '5 cm', '10 cm'],
     media: [
-      { type: 'video', src: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_video1.mp4', poster: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_imagen2.webp' },
+      { type: 'video', src: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_video1.mp4?v=20261201a', poster: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_imagen2.webp' },
       { type: 'image', src: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_imagen2.webp' },
       { type: 'image', src: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_imagen3.webp' },
       { type: 'image', src: 'assets/products/45-porta-qr-la-ronda-sii/45-porta-qr-la-ronda-sii_imagen4.webp' },
