@@ -34,6 +34,8 @@ const I18N = {
     open: 'Abierto ahora',
     closed: 'Cerrado ahora',
     soon: 'Próximamente',
+    /* Textos que no se ven pero leen los lectores de pantalla (aria-label). */
+    a11y: { nav: 'Navegación principal', bio: 'Historia de AndiWorks', socials: 'Redes sociales' },
     wa: {
       hello: 'Hola AndiWorks',
       idea: 'Hola AndiWorks, quiero hablar contigo',
@@ -70,6 +72,7 @@ const I18N = {
     open: 'Open now',
     closed: 'Closed now',
     soon: 'Coming soon',
+    a11y: { nav: 'Main navigation', bio: 'The AndiWorks story', socials: 'Social media' },
     wa: {
       hello: 'Hi AndiWorks',
       idea: "Hi AndiWorks, I'd like to talk with you",
@@ -106,6 +109,7 @@ const I18N = {
     open: '现在营业',
     closed: '现在休息',
     soon: '敬请期待',
+    a11y: { nav: '主导航', bio: 'AndiWorks 的故事', socials: '社交媒体' },
     wa: {
       hello: '你好 AndiWorks',
       idea: '你好 AndiWorks，我想和你聊聊',
@@ -295,6 +299,11 @@ function applyLang(lang, animate) {
     const waLinks = { 'laser-cotizador': t.wa.quote, 'disenar-idea': t.wa.idea };
     buttons.forEach((b) => { if (waLinks[b.dataset.trackId]) b.href = waHref(waLinks[b.dataset.trackId]); });
     socialLinks.forEach((a) => { if (a.dataset.brand === 'whatsapp') a.href = waHref(t.wa.hello); });
+    /* Etiquetas para lectores de pantalla (el HTML trae las de español). */
+    homeCard.setAttribute('aria-label', t.a11y.nav);
+    bioPanel.setAttribute('aria-label', t.a11y.bio);
+    const socialsNav = document.querySelector('.socials');
+    if (socialsNav) socialsNav.setAttribute('aria-label', t.a11y.socials);
     updateOpenStatus();
   };
 
@@ -494,10 +503,9 @@ buttons.forEach((button, index) => {
 
     if (!isBio && button.dataset.trackId) trackEvent('home_button_click', { button: button.dataset.trackId });
 
-    /* En escritorio el hover ya sincronizó el fondo con este botón. En
-       táctil no existe ese paso — el fondo va por su cuenta (autoplay
-       nativo) y el tap solo dispara la animación de
-       salida/entrada correspondiente, sin espera artificial de por medio. */
+    /* En escritorio el hover ya atenuó el fondo para este botón. En táctil
+       no existe ese paso: el tap solo dispara la animación de salida/entrada
+       correspondiente, sin espera artificial de por medio. */
     pressFlash(button, !isBio && !opensBlank);
     if (isBio) { event.preventDefault(); openBio(button); return; }
     if (opensBlank) return;   // WhatsApp, etc.: sigue su click normal (nueva pestaña)

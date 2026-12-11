@@ -64,6 +64,8 @@ const I18N = {
     empty: 'Catálogo en desarrollo…',
     waHello: 'Hola AndiWorks',
     waProduct: 'Hola AndiWorks, me interesa: ',
+    /* Textos que no se ven pero leen los lectores de pantalla (aria-label). */
+    a11y: { prev: 'Página anterior', next: 'Página siguiente', close: 'Cerrar', dialog: 'Detalle de producto', dock: 'Acciones del producto', socials: 'Redes sociales', catSwitch: 'Cambiar de catálogo', soon: 'Próximamente', dot: 'Foto o video' },
   },
   en: {
     catSwitch: { productos: 'Parametric Catalogue', laser: 'Laser Catalogue' },
@@ -78,6 +80,7 @@ const I18N = {
     empty: 'Catalogue in progress…',
     waHello: 'Hi AndiWorks',
     waProduct: "Hi AndiWorks, I'm interested in: ",
+    a11y: { prev: 'Previous page', next: 'Next page', close: 'Close', dialog: 'Product details', dock: 'Product actions', socials: 'Social media', catSwitch: 'Switch catalogue', soon: 'Coming soon', dot: 'Photo or video' },
   },
   zh: {
     catSwitch: { productos: '参数化产品目录', laser: '激光产品目录' },
@@ -92,6 +95,7 @@ const I18N = {
     empty: '目录建设中…',
     waHello: '你好 AndiWorks',
     waProduct: '你好 AndiWorks，我对这个产品感兴趣：',
+    a11y: { prev: '上一页', next: '下一页', close: '关闭', dialog: '产品详情', dock: '产品操作', socials: '社交媒体', catSwitch: '切换目录', soon: '敬请期待', dot: '照片或视频' },
   },
 };
 /* Cada página de catálogo puede pisar textos puntuales definiendo window.CATALOG_I18N_OVERRIDES ANTES de cargar este
@@ -200,8 +204,7 @@ function preloadGallery(product) {
 /* Video de producto "como una foto animada": mudo, en loop, sin controles
    ni ícono de audio, y sin capturar clicks/gestos (los recibe la card o el
    stage, igual que con una imagen). muted va como propiedad Y atributo
-   (defaultMuted): Safari/iOS lo exige para permitir el autoplay silencioso,
-   mismo criterio que el video de fondo del Home. */
+   (defaultMuted): Safari/iOS lo exige para permitir el autoplay silencioso. */
 function silentLoopVideo(poster) {
   const v = document.createElement('video');
   v.defaultMuted = true;
@@ -682,10 +685,17 @@ function renderStage() {
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.className = 'ov-dot' + (i === ovIndex ? ' is-active' : '');
-    dot.setAttribute('aria-label', `Medio ${i + 1}`);
+    dot.setAttribute('aria-label', dotLabel(i));
     dot.addEventListener('click', () => { if (i === ovIndex) return; ovIndex = i; renderStageAnimated(); });
     ovDots.appendChild(dot);
   });
+}
+
+/* Etiqueta de cada punto de la galería ("Foto o video 2 / 5"), en el idioma
+   actual; applyLang() la rehace si se cambia de idioma con el overlay abierto. */
+function dotLabel(i) {
+  const t = (I18N[currentLang] || I18N.es).a11y;
+  return `${t.dot} ${i + 1} / ${ovProduct.media.length}`;
 }
 
 function stepMedia(dir) {
@@ -885,11 +895,15 @@ function openOverlay(product, opener) {
 }
 
 /* Mensaje de WhatsApp del producto en el idioma actual de la página (se
-   rearma también al cambiar de idioma con el overlay abierto). */
+   rearma también al cambiar de idioma con el overlay abierto). Lleva el
+   número del producto (el mismo #N de la card) para saber al tiro cuál es:
+   "Hola AndiWorks, me interesa: #43 Exhibidor QR …". */
 function updateProductWaLink() {
   if (!ovProduct) return;
   const t = I18N[currentLang] || I18N.es;
-  ovDock.querySelector('[data-act="whatsapp"]').href = `${ovProduct.links.whatsapp}?text=${encodeURIComponent(t.waProduct + ovProduct.name)}`;
+  const num = /^(\d+)-/.exec(ovProduct.id || '');
+  const ref = num ? `#${parseInt(num[1], 10)} ${ovProduct.name}` : ovProduct.name;
+  ovDock.querySelector('[data-act="whatsapp"]').href = `${ovProduct.links.whatsapp}?text=${encodeURIComponent(t.waProduct + ref)}`;
 }
 
 function finishClose() {
@@ -1033,7 +1047,21 @@ function applyLang(lang, animate) {
     const label = t.dock[btn.dataset.act];
     if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
   });
-  if (ovProduct && !overlay.hidden) { renderInfoText(); updateModeLabel(); updateProductWaLink(); }
+  if (ovProduct && !overlay.hidden) {
+    renderInfoText(); updateModeLabel(); updateProductWaLink();
+    ovDots.querySelectorAll('.ov-dot').forEach((d, i) => d.setAttribute('aria-label', dotLabel(i)));
+  }
+
+  /* Etiquetas para lectores de pantalla (el HTML trae las de español). */
+  const setAria = (el, label) => { if (el && label) el.setAttribute('aria-label', label); };
+  setAria(prevBtn, t.a11y.prev);
+  setAria(nextBtn, t.a11y.next);
+  setAria(ovClose, t.a11y.close);
+  setAria(overlay.querySelector('.overlay-panel'), t.a11y.dialog);
+  setAria(ovDock, t.a11y.dock);
+  setAria(document.querySelector('.top-bar .socials'), t.a11y.socials);
+  setAria(document.querySelector('.cat-switch'), t.a11y.catSwitch);
+  document.querySelectorAll('.cat-switch-item.is-locked').forEach((el) => { el.title = t.a11y.soon; });
 
   /* WhatsApp general de la barra superior, también en el idioma actual. */
   document.querySelectorAll('.top-bar .social-link[data-brand="whatsapp"]').forEach((a) => {
