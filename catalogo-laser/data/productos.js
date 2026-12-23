@@ -693,7 +693,7 @@ window.PRODUCTS = [
     description: 'Letrero de acrílico de 60 × 25 cm, con logo y letras en relieve de 3 mm.',
     dimensions: ['60 cm', '', '25 cm'],
     media: [
-      { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen1.webp' },
+      { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen1.webp?v=20261223a' },
       { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen2.webp' },
       { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen3.webp' },
       { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen4.webp' },
@@ -702,7 +702,7 @@ window.PRODUCTS = [
       { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen7.webp' },
       { type: 'image', src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen8.webp' },
     ],
-    model3d: { src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_modelo3d.glb?v=20261223a', poster: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen1.webp' },
+    model3d: { src: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_modelo3d.glb?v=20261223a', poster: 'assets/products/41-letrero-contadoor-acrilico/41-letrero-contadoor-acrilico_imagen1.webp?v=20261223a' },
     coverType: 'media',
     badges: ['new'],
     links: { whatsapp: 'https://wa.me/56953706307', instagram: 'https://www.instagram.com/andiworks.cl/' },
