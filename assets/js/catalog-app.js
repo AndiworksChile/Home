@@ -885,6 +885,7 @@ function openOverlay(product, opener) {
   dockMediaBtn.hidden = !hasMedia;
 
   updateProductWaLink();
+  setProductHash(product);
   ovDock.querySelector('[data-act="instagram"]').href = product.links.instagram;
 
   renderStage();
@@ -903,8 +904,33 @@ function updateProductWaLink() {
   const t = I18N[currentLang] || I18N.es;
   const num = /^(\d+)-/.exec(ovProduct.id || '');
   const ref = num ? `#${parseInt(num[1], 10)} ${ovProduct.name}` : ovProduct.name;
-  ovDock.querySelector('[data-act="whatsapp"]').href = `${ovProduct.links.whatsapp}?text=${encodeURIComponent(t.waProduct + ref)}`;
+  const url = productUrl(ovProduct);
+  ovDock.querySelector('[data-act="whatsapp"]').href = `${ovProduct.links.whatsapp}?text=${encodeURIComponent(t.waProduct + ref + (url ? ` ${url}` : ''))}`;
 }
+
+/* ── ENLACE DIRECTO A UN PRODUCTO ───────────────────────────── */
+/* Al abrir un producto la dirección pasa a …/catalogo-laser/#42-stand-qr-…
+   (con replaceState: no suma pasos al botón Atrás) y al cerrarlo vuelve
+   sin #. Entrando con ese #, el catálogo abre directo ese producto. El
+   enlace también va en el mensaje de WhatsApp (sólo con la página
+   publicada: abierta como archivo local no sirve). */
+function productUrl(product) {
+  return /^https?:$/.test(location.protocol) ? `${location.origin}${location.pathname}#${product.id}` : '';
+}
+function setProductHash(product) {
+  try { history.replaceState(null, '', product ? `#${product.id}` : location.pathname + location.search); } catch (e) {}
+}
+function openFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id || (ovProduct && ovProduct.id === id)) return;
+  const i = PRODUCTS.findIndex((p) => p.id === id);
+  if (i < 0) return;
+  goTo(Math.floor(i / perPage));   /* la página del mosaico donde está su card */
+  const card = [...track.querySelectorAll('.card')].find((c) => c._product === PRODUCTS[i]);
+  openOverlay(PRODUCTS[i], card || null);
+  trackEvent('product_link_open', { product_id: id });
+}
+window.addEventListener('hashchange', openFromHash);
 
 function finishClose() {
   stopStageVideo();
@@ -914,6 +940,7 @@ function finishClose() {
   document.removeEventListener('keydown', onOverlayKey);
   if (ovOpener) ovOpener.focus();
   ovProduct = null;
+  setProductHash(null);
 }
 
 let closeTimer;
@@ -1113,6 +1140,7 @@ const footCredit = document.querySelector('.foot-credit');
 if (footCredit) footCredit.textContent = `© ${new Date().getFullYear()} AndiWorks`;
 renderMosaic();
 applyLang(detectLang());
+openFromHash();   /* entrando con …/#id-del-producto se abre ese producto */
 /* Al cargar las fuentes cambian las alturas de las barras: recalcula la grilla. */
 document.fonts?.ready.then(() => {
   const before = perPage;

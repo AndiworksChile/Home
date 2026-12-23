@@ -10,3 +10,12 @@ Manual-marca-Andiworks/
 
 # Lista de trabajo local (ver PENDIENTES.md)
 PENDIENTES.md
+
+# Piezas para redes (portada y perfil): sólo local, no se publica
+redes-sociales/
+
+# Notas internas del solucionador oculto (no se publican)
+HX/LEEME.md
+
+# Prototipo de la sección Trabajos personales: sólo local por ahora
+prototipo-trabajos-personales/
