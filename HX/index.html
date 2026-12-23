@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sección oculta: sólo se llega por el QR grabado en el calendario. No indexar ni enlazar. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Solucionador HexCalendario | AndiWorks</title>
+  <meta name="claude:search" content="Solucionador para teléfono del calendario-rompecabezas hexagonal de AndiWorks. Muestra la fecha de hoy y arma el puzzle pieza por pieza, dejando libres el día, el número y el mes. Tablero negro con letras blancas y piezas amarillas sobre fondo blanco, con botones para volver al inicio y al catálogo.">
+  <link rel="icon" href="../favicon.ico?v=20261028a" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo-web.svg?v=20261028a">
+  <link rel="apple-touch-icon" href="../assets/logo-ios.png?v=20261028a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/analytics.js?v=20261201a" defer></script>
+  <!-- Calendarios generados con la app HexPuzzle: código -> distribución. Lo actualiza la app ("Probar en el solucionador"). -->
+  <script src="calendarios.js?v=20261215c"></script>
+  <style>
+    /* Marca AndiWorks: tinta, blanco, gris taller y naranjo láser sólo como acento (~5 %).
+       Los colores del tablero (negro, blanco y amarillo) son los del producto, no de la marca. */
+    :root {
+      --aw-tinta: #15181D; --aw-blanco: #FFFFFF; --aw-naranjo: #F26A1B; --aw-naranjo-texto: #C2470A;
+      --aw-gris-taller: #EEF0EE; --aw-sec: #596069; --aw-linea: #C9CDCF;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; }
+    body { background: var(--aw-blanco); color: var(--aw-tinta); font: 16px/1.5 Barlow, system-ui, sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--aw-linea); }
+    .top img { height: 26px; width: auto; display: block; }
+    .top .nombre { font: 700 17px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+    .top .sep { color: var(--aw-naranjo); padding: 0 2px; }
+    .top nav { margin-left: auto; display: flex; gap: 6px; }
+    @media (max-width: 600px) { .top nav { margin-left: 0; width: 100%; } .top nav a { flex: 1; justify-content: center; } }
+    .top nav a { font: 600 14px Barlow, sans-serif; color: var(--aw-tinta); text-decoration: none; border: 1.5px solid var(--aw-tinta); border-radius: 999px; padding: 0 12px; min-height: 36px; display: inline-flex; align-items: center; }
+    .top nav a:active { background: var(--aw-tinta); color: #fff; }
+    main { max-width: 560px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    h1 { font: 800 clamp(34px, 10vw, 46px)/1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 4px 0 6px; }
+    .board { margin: 12px -6px 0; }
+    svg#b { width: 100%; height: auto; display: block; }
+    .steps { display: flex; gap: 4px; margin: 12px 0 4px; }
+    .steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--aw-linea); }
+    .steps i.on { background: var(--aw-tinta); }
+    .steps i.now { background: var(--aw-naranjo); }
+    .msg { font: 500 14px "IBM Plex Mono", monospace; color: var(--aw-sec); text-align: center; min-height: 1.5em; }
+    .err { color: var(--aw-naranjo-texto); }
+    .nota { margin: 2px 0 0; text-align: center; font-size: 14px; color: var(--aw-naranjo-texto); }
+    .bar { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; margin-top: 6px; }
+    button { font: 700 18px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .03em; min-height: 52px; border-radius: 12px; border: 1.5px solid var(--aw-tinta); background: var(--aw-tinta); color: #fff; cursor: pointer; }
+    button.ic { background: #fff; color: var(--aw-tinta); font-size: 24px; }
+    button:disabled { opacity: .3; }
+    button:focus-visible, input:focus-visible, summary:focus-visible, .top nav a:focus-visible { outline: 2px solid var(--aw-naranjo); outline-offset: 2px; }
+    .panel { background: var(--aw-gris-taller); border-radius: 14px; padding: 16px; margin-top: 18px; display: grid; gap: 12px; }
+    .panel h2 { font: 700 20px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0; }
+    .panel p { margin: 0; font-size: 15px; }
+    label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
+    fieldset.fecha { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+    fieldset.fecha legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 6px; }
+    .trio { display: grid; grid-template-columns: 1.3fr .8fr 1.5fr; gap: 6px; }
+    .trio label { font-weight: 500; font-size: 13px; color: var(--aw-sec); gap: 4px; }
+    select { font: 600 16px Barlow, system-ui, sans-serif; padding: 0 6px; border-radius: 10px; border: 1.5px solid var(--aw-linea); background: #fff; color: var(--aw-tinta); min-height: 50px; width: 100%; }
+    select:focus-visible { outline: 2px solid var(--aw-naranjo); outline-offset: 2px; }
+    button.hoy { justify-self: start; background: #fff; color: var(--aw-tinta); font: 600 14px Barlow, sans-serif; text-transform: none; letter-spacing: 0; min-height: 40px; padding: 0 14px; border-radius: 999px; }
+    input { font: 16px "IBM Plex Mono", monospace; padding: 12px; border-radius: 10px; border: 1.5px solid var(--aw-linea); background: #fff; color: var(--aw-tinta); min-height: 50px; width: 100%; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after { content: '+'; font-size: 22px; }
+    details[open] summary::after { content: '–'; }
+    .piece { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
+    .lbl { font-family: "Barlow Condensed", sans-serif; font-weight: 600; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+    footer { text-align: center; font: 500 12px "IBM Plex Mono", monospace; color: var(--aw-sec); margin-top: 22px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="../index.html" aria-label="AndiWorks.cl, inicio"><img src="../assets/marca/sello-andiworks-cara-libre.svg?v=20261028a" width="24" height="26" alt="AndiWorks.cl"></a>
+    <span class="nombre">HexCalendario <span class="sep">|</span> AndiWorks.cl</span>
+    <nav aria-label="AndiWorks"><a href="../index.html" id="go-home">Inicio</a><a href="../catalogo-laser/index.html" id="go-cat">Catálogo</a><a href="https://www.instagram.com/andiworks.cl/" id="go-ig" target="_blank" rel="noopener">Instagram</a></nav>
+  </header>
+  <main>
+    <h1 id="lbl">&nbsp;</h1>
+    <div class="board"><svg id="b" role="img" aria-label="Tablero del calendario con la solución"></svg></div>
+    <div class="steps" id="st"></div>
+    <div class="msg" id="m"></div>
+    <p class="nota" id="nota" hidden>Para esta fecha hay que dar vuelta alguna pieza.</p>
+    <div class="bar">
+      <button class="ic" id="prev" aria-label="Pieza anterior">‹</button>
+      <button id="play">Pausa</button>
+      <button class="ic" id="next" aria-label="Pieza siguiente">›</button>
+    </div>
+    <section class="panel">
+      <h2>Dos formas de resolverlo</h2>
+      <p>Las piezas tienen un hexágono grabado en una sola cara. Puedes armar el calendario usando <b>las piezas por cualquiera de sus dos caras</b>, pero el desafío real es dejar <b>todos los hexágonos grabados hacia arriba</b>: hay muchas menos combinaciones posibles y es bastante más difícil. Las soluciones de esta página son siempre de las difíciles.</p>
+    </section>
+    <section class="panel">
+      <fieldset class="fecha"><legend>Ver otra fecha</legend>
+        <div class="trio">
+          <label for="fd">Día<select id="fd"></select></label>
+          <label for="fn">Número<select id="fn"></select></label>
+          <label for="fm">Mes<select id="fm"></select></label>
+        </div>
+        <button type="button" class="hoy" id="hoy">Volver a hoy</button>
+      </fieldset>
+      <details><summary>Código del calendario</summary>
+        <label for="c" style="margin-top:6px">Viene grabado en la espalda de tu calendario<input id="c" value="HX-ORIGINAL" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
+        <button type="button" class="hoy" id="usar" style="margin-top:8px">Ver este calendario</button>
+      </details>
+    </section>
+    <footer>AndiWorks.cl · Hecho en Chile</footer>
+  </main>
+<script>
+{
+const D={"codigo":"HX-ORIGINAL","cells":[[-5,4,-7.5,-1.7321,"20"],[-5,5,-7.5,0.0,"@ISO"],[-5,6,-7.5,1.7321,"7"],[-4,3,-6.0,-2.5981,"JUL"],[-4,4,-6.0,-0.866,"15"],[-4,5,-6.0,0.866,"9"],[-4,6,-6.0,2.5981,"ENE"],[-3,2,-4.5,-3.4641,"AGO"],[-3,3,-4.5,-1.7321,"21"],[-3,4,-4.5,0.0,"11"],[-3,5,-4.5,1.7321,"LU"],[-3,6,-4.5,3.4641,"FEB"],[-2,1,-3.0,-4.3301,"SEP"],[-2,2,-3.0,-2.5981,"26"],[-2,3,-3.0,-0.866,"16"],[-2,4,-3.0,0.866,"MA"],[-2,5,-3.0,2.5981,"4"],[-2,6,-3.0,4.3301,"MAR"],[-1,1,-1.5,-3.4641,"29"],[-1,2,-1.5,-1.7321,"22"],[-1,3,-1.5,0.0,"12"],[-1,4,-1.5,1.7321,"MI"],[-1,5,-1.5,3.4641,"2"],[0,0,0.0,-4.3301,"31"],[0,1,0.0,-2.5981,"27"],[0,2,0.0,-0.866,"17"],[0,3,0.0,0.866,"JU"],[0,4,0.0,2.5981,"5"],[0,5,0.0,4.3301,"1"],[1,0,1.5,-3.4641,"30"],[1,1,1.5,-1.7321,"23"],[1,2,1.5,0.0,"13"],[1,3,1.5,1.7321,"VI"],[1,4,1.5,3.4641,"3"],[2,-1,3.0,-4.3301,"OCT"],[2,0,3.0,-2.5981,"28"],[2,1,3.0,-0.866,"18"],[2,2,3.0,0.866,"SA"],[2,3,3.0,2.5981,"6"],[2,4,3.0,4.3301,"ABR"],[3,-1,4.5,-3.4641,"NOV"],[3,0,4.5,-1.7321,"24"],[3,1,4.5,0.0,"14"],[3,2,4.5,1.7321,"DO"],[3,3,4.5,3.4641,"MAY"],[4,-1,6.0,-2.5981,"DIC"],[4,0,6.0,-0.866,"19"],[4,1,6.0,0.866,"10"],[4,2,6.0,2.5981,"JUN"],[5,-1,7.5,-1.7321,"25"],[5,0,7.5,0.0,"@ISO"],[5,1,7.5,1.7321,"8"]],"pieces":[[[0,0],[0,1],[0,2],[0,3]],[[0,0],[0,1],[0,2],[1,-1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[0,1],[1,-2],[1,-1]],[[0,0],[0,1],[1,-1],[1,0]],[[0,0],[0,1],[1,-1],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,-2],[1,-1],[2,-1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[1,-1]],[[0,0],[0,1],[1,0]]],"meses":["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"],"dias":["LU","MA","MI","JU","VI","SA","DO"],"rot":false};
+const CAL=Object.assign({'HX-ORIGINAL':D},window.HX_CALENDARIOS||{});
+const S=34, $=id=>document.getElementById(id), svg=$('b');
+let sol=[],shown=0,timer=null,playing=false;
+// acepta el código escrito de varias formas: hx 6xp1q, HX6XP1Q, con O en vez de 0, etc.
+function normCodigo(v){
+  let t=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(!t)return '';
+  if(t.startsWith('HX'))t=t.slice(2);
+  if(t==='ORIGINAL')return 'HX-ORIGINAL';
+  t=t.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
+  return 'HX-'+t;
+}
+const track=(n,p)=>{try{window.AW&&window.AW.trackEvent&&window.AW.trackEvent(n,p||{})}catch(e){}};
+const rot=([q,r])=>[-r,q+r];
+const norm=s=>{let m=s.reduce((a,b)=>(b[0]<a[0]||(b[0]==a[0]&&b[1]<a[1]))?b:a);return s.map(([q,r])=>[q-m[0],r-m[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+function orients(p,flip){const out=new Map();for(const base of flip?[p,p.map(([q,r])=>[q,-q-r])]:[p]){let t=base.map(x=>x.slice());for(let k=0;k<6;k++){const n=norm(t);out.set(JSON.stringify(n),n);t=t.map(rot)}}return [...out.values()]}
+let A0=0;   // 0 = celdas con lado plano arriba; π/6 = con punta arriba (tablero hexagonal)
+const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(k=>[x+r*Math.cos(A0+Math.PI/3*k),y+r*Math.sin(A0+Math.PI/3*k)]);
+// Algoritmo X (cobertura exacta). Primero sin dar vuelta piezas (hexágonos grabados arriba); si no hay, dando vuelta alguna.
+function solve(cal,holes,flip){
+  const key=(q,r)=>q+','+r, cells=cal.cells.map(c=>key(c[0],c[1])), set=new Set(cells), H=new Set(holes), rows=[];
+  cal.pieces.forEach((p,pid)=>{for(const o of orients(p,flip))for(const c of cal.cells){const pl=o.map(([a,b])=>key(c[0]+a,c[1]+b));if(pl.every(k=>set.has(k)&&!H.has(k)))rows.push({pid,pl})}});
+  const X=new Map();for(const k of cells)if(!H.has(k))X.set(k,new Set());cal.pieces.forEach((_,i)=>X.set('p'+i,new Set()));
+  const Y=rows.map((r,i)=>{const cols=[...r.pl,'p'+r.pid];cols.forEach(c=>X.get(c).add(i));return cols});
+  const out=[];
+  const sel=r=>{const cs=[];for(const j of Y[r]){for(const i of X.get(j))for(const k of Y[i])if(k!==j)X.get(k).delete(i);cs.push(X.get(j));X.delete(j)}return cs};
+  const des=(r,cs)=>{for(let a=Y[r].length-1;a>=0;a--){const j=Y[r][a];X.set(j,cs.pop());for(const i of X.get(j))for(const k of Y[i])if(k!==j)X.get(k).add(i)}};
+  const go=()=>{if(X.size===0)return true;let best=null,n=1e9;for(const [c,s] of X)if(s.size<n){n=s.size;best=c;if(n===0)return false}
+    for(const r of [...X.get(best)]){out.push(r);const cs=sel(r);if(go())return true;des(r,cs);out.pop()}return false};
+  return go()?out.map(i=>rows[i]):null;
+}
+function outline(xy){
+  const k=p=>(Math.round(p[0]*1000)+0)+','+(Math.round(p[1]*1000)+0), E=new Map();
+  for(const [x,y] of xy){const v=hexPts(x,y,1);for(let i=0;i<6;i++){const a=k(v[i]),b=k(v[(i+1)%6]);if(E.has(b+'|'+a))E.delete(b+'|'+a);else E.set(a+'|'+b,[v[i],v[(i+1)%6]])}}
+  const nx=new Map();for(const [,[a,b]] of E)nx.set(k(a),b);
+  const st=[...E.values()][0][0];let p=st,pts=[];do{pts.push(p);p=nx.get(k(p))}while(p&&k(p)!==k(st)&&pts.length<500);return pts;
+}
+const P=pts=>pts.map(([x,y])=>(x*S).toFixed(1)+','+(-y*S).toFixed(1)).join(' ');
+const YEL=['#f5c400','#f0bb00','#f8cd22','#ecb500','#f3c30c','#fad237'];
+function render(cal,holes,s){
+  const xs=cal.cells.map(c=>c[2]),ys=cal.cells.map(c=>c[3]);
+  const x0=Math.min(...xs)-1.7,x1=Math.max(...xs)+1.7,y0=Math.min(...ys)-1.6,y1=Math.max(...ys)+1.6;
+  svg.setAttribute('viewBox',`${x0*S} ${-y1*S} ${(x1-x0)*S} ${(y1-y0)*S}`);
+  const H=new Set(holes), all=outline(cal.cells.map(c=>[c[2],c[3]]));
+  let h=`<polygon points="${P(all)}" fill="#2a2e35" stroke="#2a2e35" stroke-width="${1.05*S}" stroke-linejoin="round"/>`+
+        `<polygon points="${P(all)}" fill="#15181D" stroke="#0b0c0e" stroke-width="2"/>`;
+  for(const c of cal.cells){const t=c[4], hole=H.has(c[0]+','+c[1]);
+    if(hole)h+=`<polygon points="${P(hexPts(c[2],c[3],0.86))}" fill="none" stroke="#F26A1B" stroke-width="3"/>`;
+    if(t==='@ISO')h+=`<image href="../assets/marca/sello-andiworks-cara-libre-negativo.svg?v=20261215a" x="${(c[2]-0.5)*S}" y="${(-c[3]-0.54)*S}" width="${S}" height="${1.08*S}"/>`;
+    else if(t==='@');   // bloque liso
+    else h+=`<text class="lbl" x="${c[2]*S}" y="${-c[3]*S}" style="font-size:${(t.length>2?0.46:0.56)*S}px">${t}</text>`;}
+  svg.innerHTML=h;
+  const byKey=new Map(cal.cells.map(c=>[c[0]+','+c[1],[c[2],c[3]]]));
+  s.forEach((r,i)=>{
+    const pts=r.pl.map(k=>byKey.get(k)), cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','piece');g.dataset.i=i;
+    g.dataset.tray=`translate(${(cx*S).toFixed(1)}px,${(-cy*S-1.6*S).toFixed(1)}px) scale(1.12) translate(${(-cx*S).toFixed(1)}px,${(cy*S).toFixed(1)}px)`;
+    g.innerHTML=`<polygon points="${P(outline(pts))}" fill="${YEL[r.pid%YEL.length]}" stroke="#15181D" stroke-width="3.5" stroke-linejoin="round"/>`+
+      pts.map(([x,y])=>`<polygon points="${P(hexPts(x,y,0.42))}" fill="none" stroke="#8a6d00" stroke-width="1.6"/>`).join('');
+    g.style.transform=g.dataset.tray;g.style.opacity=0;svg.appendChild(g);
+  });
+}
+function show(k){
+  shown=Math.max(0,Math.min(sol.length,k));
+  svg.querySelectorAll('.piece').forEach(g=>{const on=+g.dataset.i<shown;g.style.transform=on?'none':g.dataset.tray;g.style.opacity=on?1:0});
+  $('st').innerHTML=sol.map((_,i)=>`<i class="${i<shown-1?'on':i===shown-1?'now':''}"></i>`).join('');
+  $('m').textContent=shown<sol.length?`Pieza ${shown} de ${sol.length}`:`Listo · ${sol.length} piezas`;
+  $('prev').disabled=shown===0;$('next').disabled=shown===sol.length;
+  if(shown>=sol.length&&playing)stop();
+}
+function play(){clearInterval(timer);playing=true;$('play').textContent='Pausa';timer=setInterval(()=>show(shown+1),850)}
+function stop(){clearInterval(timer);playing=false;$('play').textContent=shown>=sol.length?'Ver de nuevo':'Reproducir'}
+const DIAS_L=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MAX_D=[31,29,31,30,31,30,31,31,30,31,30,31];   // febrero con 29: el calendario es perpetuo
+const opt=(sel,items)=>{sel.innerHTML=items.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')};
+opt($('fd'),DIAS_L.map((t,i)=>[i,t]));
+opt($('fm'),MESES_L.map((t,i)=>[i,t[0].toUpperCase()+t.slice(1)]));
+function numeros(){const n=MAX_D[+$('fm').value],v=Math.min(+$('fn').value||1,n);opt($('fn'),Array.from({length:n},(_,i)=>[i+1,i+1]));$('fn').value=v}
+function hoy(){const t=new Date();$('fd').value=(t.getDay()+6)%7;$('fm').value=t.getMonth();$('fn').value=t.getDate();numeros();$('fn').value=t.getDate()}
+function run(){
+  const code=normCodigo($('c').value), cal=CAL[code];
+  if(cal)$('c').value=code;
+  $('m').className='msg';
+  if(!cal){$('m').className='msg err';$('m').textContent='Código no reconocido. Revisa el código grabado en tu calendario.';return}
+  // fecha elegida por partes: día de la semana, número y mes (el calendario no tiene año)
+  const wd=+$('fd').value, d=+$('fn').value, mo=+$('fm').value;
+  const L=[cal.meses[mo],String(d),cal.dias[wd]], v=`${cal.dias[wd]}-${d}-${cal.meses[mo]}`;
+  const holes=L.map(l=>{const c=cal.cells.find(c=>c[4]===l);return c[0]+','+c[1]});
+  $('lbl').textContent=`${DIAS_L[wd]} ${d} de ${MESES_L[mo]}`;
+  A0=cal.rot?Math.PI/6:0;
+  let volteo=false; sol=solve(cal,holes,false);
+  if(!sol){sol=solve(cal,holes,true);volteo=!!sol}
+  sol=sol||[];
+  const xk=new Map(cal.cells.map(c=>[c[0]+','+c[1],c[2]]));
+  sol.sort((p,q)=>Math.min(...p.pl.map(k=>xk.get(k)))-Math.min(...q.pl.map(k=>xk.get(k))));
+  render(cal,holes,sol);show(0);
+  track('hx_solucionador',{codigo:code,fecha:v});
+  if(!sol.length){$('m').textContent='No se encontró solución para esta fecha.';return}
+  $('nota').hidden=!volteo;
+  requestAnimationFrame(()=>requestAnimationFrame(play));
+}
+$('next').onclick=()=>{stop();show(shown+1)};
+$('prev').onclick=()=>{stop();show(shown-1)};
+$('play').onclick=()=>{if(playing)stop();else{if(shown>=sol.length)show(0);play()}};
+$('fd').onchange=run;$('fn').onchange=run;$('fm').onchange=()=>{numeros();run()};$('c').onchange=run;
+$('hoy').onclick=()=>{hoy();run()};
+$('go-home').onclick=()=>track('hx_ir_inicio');$('go-cat').onclick=()=>track('hx_ir_catalogo');$('go-ig').onclick=()=>track('hx_ir_instagram');
+hoy();
+// código desde el QR (#HX-XXXXX); si no se reconoce, se muestra el aviso en vez del original
+const hc=normCodigo(decodeURIComponent(location.hash.slice(1)));if(hc)$('c').value=hc;
+$('usar').onclick=run;
+window.addEventListener('hashchange',()=>{const h=normCodigo(decodeURIComponent(location.hash.slice(1)));if(h){$('c').value=h;run()}});
+$('c').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}};
+run();
+}
+</script>
+</body>
+</html>
